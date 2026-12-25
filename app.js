@@ -915,6 +915,11 @@ document.getElementById("copyPaymentNumber").onclick = async () => {
     showToast("رقم التحويل: 01040736683");
   }
 };
+
+document.getElementById("directWhatsAppPayment").onclick = () => {
+  document.getElementById("paymentPanel").scrollIntoView({ block: "nearest" });
+  showToast("جارٍ فتح واتساب...");
+};
 document.getElementById("closePrivacyDialog").onclick = () => document.getElementById("privacyDialog").close();
 document.getElementById("closePrivacyButton").onclick = () => document.getElementById("privacyDialog").close();
 
@@ -929,7 +934,7 @@ document.getElementById("menuButton").onclick = () => {
 document.getElementById("notificationButton").onclick = enableNotifications;
 
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).catch(() => {}));
 }
 
 render();
