@@ -656,8 +656,6 @@ function sendPaymentRequest() {
   const provider = document.getElementById("paymentProvider").value;
   const phone = document.getElementById("paymentPhone").value.trim();
   const reference = document.getElementById("paymentReference").value.trim();
-  if (!phone) return showToast("اكتب رقمك الذي أرسلت منه");
-  if (!reference) return showToast("اكتب رقم العملية أو آخر 6 أرقام");
 
   data.premium.paymentStatus = "pending";
   data.premium.paymentProvider = provider;
@@ -671,10 +669,10 @@ function sendPaymentRequest() {
     `رقم الطلب: ${requestId}`,
     `الخطة: شهر واحد — 25 جنيهًا`,
     `وسيلة الدفع: ${provider}`,
-    `رقم المرسل: ${phone}`,
-    `رقم العملية: ${reference}`
+    phone ? `رقم المرسل: ${phone}` : "رقم المرسل: سأرسل رقم التحويل مع الإيصال",
+    reference ? `رقم العملية: ${reference}` : "رقم العملية: سأرسله مع الإيصال"
   ].join("\n");
-  window.open(`https://wa.me/201040736683?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
+  window.location.href = `https://wa.me/201040736683?text=${encodeURIComponent(message)}`;
   showToast("تم تجهيز طلب التفعيل، أرسل الرسالة من واتساب");
 }
 
@@ -908,6 +906,15 @@ document.getElementById("sendPaymentRequest").onclick = sendPaymentRequest;
 document.getElementById("sidebarPlan").onclick = openPremiumDialog;
 document.getElementById("topPremiumButton").onclick = openPremiumDialog;
 document.getElementById("bottomPremiumButton").onclick = openPremiumDialog;
+
+document.getElementById("copyPaymentNumber").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText("01040736683");
+    showToast("تم نسخ رقم التحويل");
+  } catch {
+    showToast("رقم التحويل: 01040736683");
+  }
+};
 document.getElementById("closePrivacyDialog").onclick = () => document.getElementById("privacyDialog").close();
 document.getElementById("closePrivacyButton").onclick = () => document.getElementById("privacyDialog").close();
 
