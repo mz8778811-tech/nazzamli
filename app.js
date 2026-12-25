@@ -649,7 +649,7 @@ function updatePremiumDialog() {
     statusNode.textContent = "متاح حاليًا تجربة مجانية لمدة 5 أيام";
   }
   const paymentPanel = document.getElementById("paymentPanel");
-  if (paymentPanel) paymentPanel.style.display = status.kind === "trial" && status.active ? "none" : "block";
+  if (paymentPanel) paymentPanel.style.display = "block";
 }
 
 function sendPaymentRequest() {
@@ -906,6 +906,8 @@ document.getElementById("activatePremium").onclick = activatePremium;
 document.getElementById("restorePremium").onclick = restorePremium;
 document.getElementById("sendPaymentRequest").onclick = sendPaymentRequest;
 document.getElementById("sidebarPlan").onclick = openPremiumDialog;
+document.getElementById("topPremiumButton").onclick = openPremiumDialog;
+document.getElementById("bottomPremiumButton").onclick = openPremiumDialog;
 document.getElementById("closePrivacyDialog").onclick = () => document.getElementById("privacyDialog").close();
 document.getElementById("closePrivacyButton").onclick = () => document.getElementById("privacyDialog").close();
 
