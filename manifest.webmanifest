@@ -8,6 +8,7 @@
   "theme_color": "#17283f",
   "lang": "ar",
   "dir": "rtl",
+  "categories": ["productivity", "education"],
   "icons": [
     { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
   ]

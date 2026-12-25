@@ -185,6 +185,9 @@ dialog textarea { width: 100%; margin-top: 7px; border: 1px solid var(--line); b
 .premium-setting small { display: block; margin-top: 5px; color: var(--orange); }
 .premium-active .hero-card { background: linear-gradient(135deg, #17283f, #2f4f69 72%, #73562d); }
 .premium-active .brand-mark { box-shadow: 0 8px 22px rgba(255,159,67,.25); }
+.free-plan-badge { border-radius: 99px; background: #edf5f2; color: #477a68; font-size: 11px; font-weight: 800; padding: 7px 9px; white-space: nowrap; }
+.danger-setting { background: #fffafa; }
+.danger-button { border: 1px solid #efb4b4; border-radius: 9px; background: #fff; color: #c94f4f; padding: 10px 12px; font-weight: 800; }
 .ai-layout { display: grid; grid-template-columns: 1fr 280px; gap: 18px; min-height: calc(100vh - 210px); }
 .ai-chat { display: flex; flex-direction: column; min-height: 520px; overflow: hidden; }
 .ai-messages { flex: 1; max-height: 470px; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 12px; }

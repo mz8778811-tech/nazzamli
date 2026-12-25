@@ -17,12 +17,12 @@
           <span class="brand-mark">ن</span>
           <span>نظّملي</span>
         </div>
-        <button class="plan-card" id="sidebarUpgrade">
+        <button class="plan-card" id="sidebarInfo">
           <div>
-            <small>خطتك الحالية</small>
-            <strong id="sidebarPlanName">مجانية</strong>
+            <small>نسخة</small>
+            <strong id="sidebarPlanName">مجانية دائمًا</strong>
           </div>
-          <span id="sidebarPlanBadge">ترقية</span>
+          <span id="sidebarPlanBadge">PWA</span>
         </button>
         <nav class="nav-list">
           <button class="nav-item active" data-view="today">
@@ -180,6 +180,19 @@
         </div>
         <button type="button" class="premium-button" id="activatePremium">تفعيل التجربة البريميوم</button>
         <button type="button" class="premium-secondary" id="restorePremium">إعادة تفعيل الاشتراك المحفوظ</button>
+      </form>
+    </dialog>
+
+    <dialog id="privacyDialog">
+      <form method="dialog" style="padding:20px">
+        <div class="dialog-header">
+          <h2>الخصوصية والبيانات</h2>
+          <button type="button" class="icon-button" id="closePrivacyDialog" aria-label="إغلاق">×</button>
+        </div>
+        <p>جميع المهام والمواد وإعداداتك محفوظة محليًا داخل هذا المتصفح والجهاز فقط.</p>
+        <p>المساعد الذكي يعمل بدون إرسال بياناتك إلى خدمات خارجية. لا يوجد حساب أو تتبع إعلانات أو دفع حقيقي حاليًا.</p>
+        <p>لحذف بياناتك نهائيًا، استخدم «حذف كل البيانات» من الإعدادات أو امسح بيانات الموقع من المتصفح.</p>
+        <button class="primary-button" type="button" id="closePrivacyButton">فهمت</button>
       </form>
     </dialog>
 

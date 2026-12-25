@@ -345,13 +345,11 @@ function renderStats(root) {
       </div>
       <div class="card premium-insight">
         <div>
-          <small>${data.premium?.active ? "رؤية بريميوم" : "معاينة بريميوم"}</small>
+          <small>رؤية مجانية</small>
           <h2>${completion >= 70 ? "أنت في أفضل أوقات تركيزك" : "ثبّت جلسة تركيز أخرى لتقوية وتيرة الإنجاز"}</h2>
-          <p>${completion}% من مهامك مكتملة. ${data.premium?.active ? "خطة الأسبوع المقبلة محسوبة من إنتاجك الحقيقي." : "قم بالترقية لرؤية الخطة الأسبوعية المقترحة."}</p>
+          <p>${completion}% من مهامك مكتملة. الخطة متاحة للتصدير بدون اشتراك.</p>
         </div>
-        ${data.premium?.active
-          ? `<button class="primary-button" id="exportPlan" style="width:auto">تصدير الخطة</button>`
-          : `<button class="primary-button" id="unlockInsights" style="width:auto">فتح الرؤية الذكية</button>`}
+        <button class="primary-button" id="exportPlan" style="width:auto">تصدير الخطة</button>
       </div>
     </div>
   `;
@@ -364,24 +362,17 @@ function renderSettings(root) {
   root.innerHTML = `
     <div class="card settings-grid">
       <div class="setting-row premium-setting">
-        <div><label>الاشتراك</label><small id="premiumStatus">${data.premium?.active ? "بريميوم نشط" : "الخطة المجانية"}</small></div>
-        <button class="primary-button" id="openPremium" style="width:auto">${data.premium?.active ? "إدارة بريميوم" : "ترقية بريميوم"}</button>
+        <div><label>الخطة</label><small id="premiumStatus">مجانية ولا تتطلب دفعًا</small></div>
+        <span class="free-plan-badge">بدون اشتراك</span>
       </div>
-      <div class="setting-row">
-        <label for="aiModeSetting">خدمة المساعد الذكي</label>
-        <select id="aiModeSetting">
-          <option value="local" ${data.ai?.mode !== "api" ? "selected" : ""}>مساعد تجريبي محلي</option>
-          <option value="api" ${data.ai?.mode === "api" ? "selected" : ""}>اتصال API حقيقي</option>
-        </select>
-      </div>
-      <div class="setting-row"><label for="aiEndpointSetting">عنوان API المتوافق</label><input id="aiEndpointSetting" value="${escapeHtml(data.ai?.endpoint || "https://api.openai.com/v1")}" /></div>
-      <div class="setting-row"><label for="aiModelSetting">اسم الموديل</label><input id="aiModelSetting" value="${escapeHtml(data.ai?.model || "gpt-4o-mini")}" /></div>
-      <div class="setting-row"><label for="aiKeySetting">مفتاح API</label><input id="aiKeySetting" type="password" autocomplete="off" placeholder="يُحفظ في جلسة المتصفح فقط" /></div>
       <div class="setting-row"><label for="nameSetting">اسمك</label><input id="nameSetting" value="${escapeHtml(data.settings.name)}" /></div>
       <div class="setting-row"><label for="wakeSetting">وقت الاستيقاظ</label><input id="wakeSetting" type="time" value="${escapeHtml(data.settings.wake)}" /></div>
       <div class="setting-row"><label for="sleepSetting">وقت النوم</label><input id="sleepSetting" type="time" value="${escapeHtml(data.settings.sleep)}" /></div>
       <div class="setting-row"><label>تنبيهات المتصفح</label><button class="primary-button" id="enableNotifications" style="width:auto">تفعيل التنبيهات</button></div>
       <div class="setting-row"><label>تثبيت التطبيق</label><button class="primary-button" id="installApp" style="width:auto">تثبيت على الهاتف</button></div>
+      <div class="setting-row"><label>نسخة احتياطية من بياناتك</label><button class="primary-button" id="exportData" style="width:auto">تصدير البيانات</button></div>
+      <div class="setting-row"><label>الخصوصية والبيانات</label><button class="primary-button" id="openPrivacy" style="width:auto">عرض التفاصيل</button></div>
+      <div class="setting-row danger-setting"><label>حذف كل البيانات</label><button class="danger-button" id="deleteAllData" style="width:auto">حذف نهائي</button></div>
     </div>
   `;
   document.getElementById("nameSetting").onchange = event => { data.settings.name = event.target.value.trim() || "مستخدم"; saveData(); render(); };
@@ -389,24 +380,9 @@ function renderSettings(root) {
   document.getElementById("sleepSetting").onchange = event => { data.settings.sleep = event.target.value; saveData(); showToast("تم تحديث وقت النوم"); };
   document.getElementById("enableNotifications").onclick = enableNotifications;
   document.getElementById("installApp").onclick = promptInstall;
-  document.getElementById("openPremium").onclick = openPremiumDialog;
-  document.getElementById("aiModeSetting").onchange = event => {
-    data.ai.mode = event.target.value;
-    saveData();
-    showToast(data.ai.mode === "api" ? "تم اختيار وضع API" : "تم اختيار المساعد المحلي");
-  };
-  document.getElementById("aiEndpointSetting").onchange = event => {
-    data.ai.endpoint = event.target.value.trim().replace(/\/$/, "");
-    saveData();
-  };
-  document.getElementById("aiModelSetting").onchange = event => {
-    data.ai.model = event.target.value.trim();
-    saveData();
-  };
-  document.getElementById("aiKeySetting").onchange = event => {
-    sessionStorage.setItem("nazzamly-ai-key", event.target.value.trim());
-    showToast("تم حفظ مفتاح API لهذه الجلسة");
-  };
+  document.getElementById("exportData").onclick = exportAllData;
+  document.getElementById("openPrivacy").onclick = openPrivacyDialog;
+  document.getElementById("deleteAllData").onclick = deleteAllData;
 }
 
 function bindRowActions() {
@@ -553,46 +529,12 @@ function createLocalAIReply(message) {
 async function sendAIMessage(message) {
   data.ai.history = data.ai.history || [];
   data.ai.history.push({ role: "user", content: message });
+  data.ai.mode = "local";
   saveData();
   render();
 
-  let reply;
-  if (data.ai.mode === "api") {
-    const apiKey = sessionStorage.getItem("nazzamly-ai-key");
-    if (!apiKey) {
-      reply = "لم يُضف مفتاح API بعد. افتح الإعدادات، واختر الاتصال بـ API، وأدخل مفتاحك داخل خانة «مفتاح API». لن يُحفظ المفتاح خارج جلسة المتصفح.";
-    } else {
-      try {
-        const response = await fetch(`${data.ai.endpoint}/chat/completions`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${apiKey}`
-          },
-          body: JSON.stringify({
-            model: data.ai.model,
-            messages: [
-              {
-                role: "system",
-                content: `أنت مساعد تنفيذي للدراسة وتنظيم الوقت. تتحدث بالعربية بوضوح ويجزم. اعتمد فقط على البيانات التالية ولا تخترع مواعيد أو أرقامًا غير موجودة. اقترح خطة عملية ومرتبة.\n${buildAIContext()}`
-              },
-              ...data.ai.history.slice(-10).map(item => ({ role: item.role, content: item.content }))
-            ],
-            temperature: 0.6
-          })
-        });
-        if (!response.ok) throw new Error(`API ${response.status}`);
-        const payload = await response.json();
-        reply = payload.choices?.[0]?.message?.content?.trim();
-        if (!reply) throw new Error("استجابة API فارغة");
-      } catch (error) {
-        reply = `تعذر الاتصال بخدمة الذكاء الاصطناعي: ${error.message}. تأكد من عنوان API والمفتاح والموديل وصلاحية المتصفح لاتصال الشبكة.`;
-      }
-    }
-  } else {
-    await new Promise(resolve => setTimeout(resolve, 300));
-    reply = createLocalAIReply(message);
-  }
+  await new Promise(resolve => setTimeout(resolve, 300));
+  const reply = createLocalAIReply(message);
 
   data.ai.history.push({ role: "assistant", content: reply });
   saveData();
@@ -615,30 +557,21 @@ function openPremiumDialog() {
 }
 
 function activatePremium() {
-  data.premium = { active: true, activatedAt: new Date().toISOString() };
-  saveData();
-  updatePremiumUI();
   document.getElementById("premiumDialog").close();
-  showToast("تم تفعيل بريميوم تجريبيًا");
-  render();
+  showToast("كل الميزات متاحة مجانًا حاليًا");
 }
 
 function restorePremium() {
-  if (data.premium?.active) {
-    document.getElementById("premiumDialog").close();
-    showToast("اشتراكك البريميوم مفعل بالفعل");
-  } else {
-    showToast("لا يوجد اشتراك محفوظ على هذا الجهاز");
-  }
+  document.getElementById("premiumDialog").close();
+  showToast("لا توجد اشتراكات مدفوعة حاليًا");
 }
 
 function updatePremiumUI() {
-  const premium = data.premium?.active === true;
-  document.body.classList.toggle("premium-active", premium);
+  document.body.classList.remove("premium-active");
   const name = document.getElementById("sidebarPlanName");
   const badge = document.getElementById("sidebarPlanBadge");
-  if (name) name.textContent = premium ? "بريميوم" : "مجانية";
-  if (badge) badge.textContent = premium ? "نشط" : "ترقية";
+  if (name) name.textContent = "مجانية دائمًا";
+  if (badge) badge.textContent = "PWA";
 }
 
 function exportPlan() {
@@ -659,6 +592,31 @@ function exportPlan() {
   link.click();
   URL.revokeObjectURL(url);
   showToast("تم تصدير الخطة");
+}
+
+function exportAllData() {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `nazzamli-backup-${todayISO()}.json`;
+  link.click();
+  URL.revokeObjectURL(url);
+  showToast("تم تصدير نسخة احتياطية");
+}
+
+function openPrivacyDialog() {
+  document.getElementById("privacyDialog").showModal();
+}
+
+function deleteAllData() {
+  if (!window.confirm("سيتم حذف المهام والمواد والإعدادات والمحادثة نهائيًا من هذا الجهاز. هل تريد المتابعة؟")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  sessionStorage.removeItem("nazzamly-ai-key");
+  data = defaultData();
+  saveData();
+  setView("today");
+  showToast("تم حذف كل بياناتك");
 }
 
 function formatTimer() {
@@ -842,7 +800,9 @@ document.getElementById("closeSubjectDialog").onclick = () => document.getElemen
 document.getElementById("closePremiumDialog").onclick = () => document.getElementById("premiumDialog").close();
 document.getElementById("activatePremium").onclick = activatePremium;
 document.getElementById("restorePremium").onclick = restorePremium;
-document.getElementById("sidebarUpgrade").onclick = openPremiumDialog;
+document.getElementById("sidebarInfo").onclick = openPrivacyDialog;
+document.getElementById("closePrivacyDialog").onclick = () => document.getElementById("privacyDialog").close();
+document.getElementById("closePrivacyButton").onclick = () => document.getElementById("privacyDialog").close();
 
 document.querySelectorAll("[data-view]").forEach(button => {
   button.addEventListener("click", () => setView(button.dataset.view));
