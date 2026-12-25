@@ -17,7 +17,7 @@
           <span class="brand-mark">ن</span>
           <span>نظّملي</span>
         </div>
-        <button class="plan-card" id="sidebarInfo">
+        <button class="plan-card" id="sidebarPlan">
           <div>
             <small>نسخة</small>
             <strong id="sidebarPlanName">مجانية دائمًا</strong>
@@ -170,16 +170,36 @@
           <span class="premium-crown">✦</span>
           <p>نظّملي بريميوم</p>
           <h2>خطة ذكية أقوى ليومك الدراسي</h2>
-          <small>تفعيل تجريبي كامل داخل التطبيق — بدون دفع حقيقي</small>
+          <small>تجربة مجانية 5 أيام، ثم اشتراك شهري 25 جنيهًا</small>
         </div>
         <div class="premium-features">
+          <div><span>✓</span><p><strong>تجربة مجانية لمدة 5 أيام</strong><small>بدون بطاقة أو دفع مقدماً</small></p></div>
           <div><span>✓</span><p><strong>خطة ذكية متقدمة</strong><small>توزيع المتراكم حسب الامتحانات والطاقة اليومية</small></p></div>
-          <div><span>✓</span><p><strong>مؤشرات إنجاز أسبوعية</strong><small>رسم تقدم واضح واقتراحات للتركيز</small></p></div>
-          <div><span>✓</span><p><strong>تنبيهات وتنظيم متابع</strong><small>تذكير بالجلسات والمهام المؤجلة</small></p></div>
-          <div><span>✓</span><p><strong>تصدير خطتك</strong><small>نسخة جاهزة للاستخدام خارج التطبيق</small></p></div>
+          <div><span>✓</span><p><strong>مؤشرات وتقارير إضافية</strong><small>تحليل أسبوعي وخطط إنقاذ قبل الامتحانات</small></p></div>
         </div>
-        <button type="button" class="premium-button" id="activatePremium">تفعيل التجربة البريميوم</button>
-        <button type="button" class="premium-secondary" id="restorePremium">إعادة تفعيل الاشتراك المحفوظ</button>
+        <div id="trialStatus" class="trial-status"></div>
+        <button type="button" class="premium-button" id="activatePremium">ابدأ التجربة المجانية</button>
+        <div class="payment-panel" id="paymentPanel">
+          <h3>الدفع الشهري — 25 جنيهًا</h3>
+          <p>حوّل المبلغ إلى <strong dir="ltr">01040736683</strong> عبر أي محفظة أو InstaPay، ثم ارسل بيانات التحويل للتفعيل.</p>
+          <label>وسيلة الدفع
+            <select id="paymentProvider">
+              <option value="InstaPay">InstaPay</option>
+              <option value="فودافون كاش">فودافون كاش</option>
+              <option value="اورنج كاش">اورنج كاش</option>
+              <option value="اتصالات كاش">اتصالات كاش</option>
+            </select>
+          </label>
+          <label>رقمك الذي ستُرسل منه
+            <input id="paymentPhone" inputmode="tel" placeholder="010..." />
+          </label>
+          <label>رقم العملية أو آخر 6 أرقام
+            <input id="paymentReference" placeholder="مثال: 123456" />
+          </label>
+          <button type="button" class="premium-button" id="sendPaymentRequest">إرسال طلب التفعيل عبر واتساب</button>
+          <small class="payment-note">التفعيل يدويًا بعد مراجعة التحويل. لا نطلب الرقم السري أو بيانات بطاقتك.</small>
+        </div>
+        <button type="button" class="premium-secondary" id="restorePremium">تحديث حالة الاشتراك</button>
       </form>
     </dialog>
 

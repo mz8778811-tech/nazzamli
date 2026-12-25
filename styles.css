@@ -178,6 +178,13 @@ dialog textarea { width: 100%; margin-top: 7px; border: 1px solid var(--line); b
 .premium-features small { display: block; margin-top: 3px; color: var(--muted); }
 .premium-button { width: 100%; height: 48px; border: 0; border-radius: 12px; background: linear-gradient(135deg, #ffb05c, #ff8f2f); color: #fff; font-weight: 850; box-shadow: 0 10px 24px rgba(255,159,67,.24); }
 .premium-secondary { width: 100%; margin-top: 7px; border: 0; background: transparent; color: var(--muted); padding: 8px; font-size: 12px; }
+.trial-status { margin: 12px 0; border-radius: 11px; background: #edf5f2; color: #477a68; padding: 10px 12px; font-size: 12px; font-weight: 800; }
+.payment-panel { margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+.payment-panel h3 { margin: 3px 0 6px; }
+.payment-panel p { margin: 0 0 8px; color: var(--muted); font-size: 12px; line-height: 1.7; }
+.payment-panel label { margin: 8px 0; }
+.payment-panel input, .payment-panel select { padding: 9px; }
+.payment-note { display: block; margin-top: 8px; color: var(--muted); text-align: center; line-height: 1.6; }
 .premium-insight { padding: 20px; display: flex; align-items: center; justify-content: space-between; gap: 18px; background: linear-gradient(135deg, #fff 45%, #fff8ed); }
 .premium-insight small { color: #bd781e; font-weight: 800; }
 .premium-insight h2 { margin: 7px 0 5px; font-size: 17px; }

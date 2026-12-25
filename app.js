@@ -8,7 +8,16 @@ const todayISO = () => {
 
 const defaultData = () => ({
   settings: { wake: "07:00", sleep: "23:00", name: "مستخدم" },
-  premium: { active: false, activatedAt: null },
+  premium: {
+    active: false,
+    trialStartedAt: null,
+    trialEndsAt: null,
+    subscriptionEndsAt: null,
+    paymentStatus: "none",
+    paymentProvider: "",
+    paymentPhone: "",
+    paymentReference: ""
+  },
   ai: { mode: "local", endpoint: "https://api.openai.com/v1", model: "gpt-4o-mini", history: [] },
   subjects: [
     { id: "s1", name: "الرياضيات", category: "امتحانات", color: "#6c63ff", hours: 8, exam: "" },
@@ -24,6 +33,12 @@ const defaultData = () => ({
 });
 
 let data = loadData();
+if (!data.premium.trialStartedAt) {
+  const trialStart = new Date();
+  data.premium.trialStartedAt = trialStart.toISOString();
+  data.premium.trialEndsAt = new Date(trialStart.getTime() + 5 * 24 * 60 * 60 * 1000).toISOString();
+  saveData();
+}
 let activeView = "today";
 let timer = null;
 let remainingSeconds = 25 * 60;
@@ -359,11 +374,12 @@ function renderStats(root) {
 
 function renderSettings(root) {
   document.getElementById("pageTitle").textContent = "الإعدادات";
+  const status = getPremiumStatus();
   root.innerHTML = `
     <div class="card settings-grid">
       <div class="setting-row premium-setting">
-        <div><label>الخطة</label><small id="premiumStatus">مجانية ولا تتطلب دفعًا</small></div>
-        <span class="free-plan-badge">بدون اشتراك</span>
+        <div><label>الخطة</label><small id="premiumStatus">${status.active ? status.label : "تجربة أو اشتراك بريميوم"}</small></div>
+        <button class="primary-button" id="openPremiumSettings" style="width:auto">${status.active ? "إدارة الاشتراك" : "عرض الخطط"}</button>
       </div>
       <div class="setting-row"><label for="nameSetting">اسمك</label><input id="nameSetting" value="${escapeHtml(data.settings.name)}" /></div>
       <div class="setting-row"><label for="wakeSetting">وقت الاستيقاظ</label><input id="wakeSetting" type="time" value="${escapeHtml(data.settings.wake)}" /></div>
@@ -383,6 +399,7 @@ function renderSettings(root) {
   document.getElementById("exportData").onclick = exportAllData;
   document.getElementById("openPrivacy").onclick = openPrivacyDialog;
   document.getElementById("deleteAllData").onclick = deleteAllData;
+  document.getElementById("openPremiumSettings").onclick = openPremiumDialog;
 }
 
 function bindRowActions() {
@@ -553,25 +570,112 @@ function setView(view) {
 }
 
 function openPremiumDialog() {
+  updatePremiumDialog();
   document.getElementById("premiumDialog").showModal();
 }
 
 function activatePremium() {
-  document.getElementById("premiumDialog").close();
-  showToast("كل الميزات متاحة مجانًا حاليًا");
+  const premium = data.premium;
+  if (!premium.trialStartedAt) {
+    const now = new Date();
+    premium.trialStartedAt = now.toISOString();
+    premium.trialEndsAt = new Date(now.getTime() + 5 * 24 * 60 * 60 * 1000).toISOString();
+  }
+  premium.active = isPremiumActive();
+  saveData();
+  updatePremiumUI();
+  updatePremiumDialog();
+  showToast("تم بدء التجربة لمدة 5 أيام");
 }
 
 function restorePremium() {
-  document.getElementById("premiumDialog").close();
-  showToast("لا توجد اشتراكات مدفوعة حاليًا");
+  premiumSyncStatus();
+  updatePremiumUI();
+  updatePremiumDialog();
+  showToast("تم تحديث حالة الاشتراك");
 }
 
 function updatePremiumUI() {
-  document.body.classList.remove("premium-active");
+  premiumSyncStatus();
+  const status = getPremiumStatus();
+  document.body.classList.toggle("premium-active", status.active);
   const name = document.getElementById("sidebarPlanName");
   const badge = document.getElementById("sidebarPlanBadge");
-  if (name) name.textContent = "مجانية دائمًا";
-  if (badge) badge.textContent = "PWA";
+  if (name) name.textContent = status.active ? status.label : "التجربة أو الاشتراك";
+  if (badge) badge.textContent = status.active ? "بريميوم" : "25 ج/شهر";
+}
+
+function getPremiumStatus() {
+  const premium = data.premium || {};
+  const now = Date.now();
+  const subscriptionEnd = premium.subscriptionEndsAt ? new Date(premium.subscriptionEndsAt).getTime() : 0;
+  if (subscriptionEnd > now) {
+    return { active: true, label: "اشتراك نشط", kind: "subscription", days: Math.max(1, Math.ceil((subscriptionEnd - now) / 86400000)) };
+  }
+  const trialEnd = premium.trialEndsAt ? new Date(premium.trialEndsAt).getTime() : 0;
+  if (trialEnd > now) {
+    return { active: true, label: "تجربة مجانية", kind: "trial", days: Math.max(1, Math.ceil((trialEnd - now) / 86400000)) };
+  }
+  return { active: false, label: "انتهت التجربة", kind: "expired", days: 0 };
+}
+
+function isPremiumActive() {
+  return getPremiumStatus().active;
+}
+
+function premiumSyncStatus() {
+  data.premium.active = isPremiumActive();
+  saveData();
+}
+
+function updatePremiumDialog() {
+  const status = getPremiumStatus();
+  const statusNode = document.getElementById("trialStatus");
+  const activateButton = document.getElementById("activatePremium");
+  if (!statusNode || !activateButton) return;
+  if (status.kind === "trial") {
+    statusNode.textContent = `التجربة نشطة — متبقي ${status.days} أيام`;
+    activateButton.textContent = "التجربة مفعلة";
+    activateButton.disabled = true;
+  } else if (status.kind === "subscription") {
+    statusNode.textContent = `اشتراكك نشط — متبقي ${status.days} أيام`;
+    activateButton.textContent = "اشتراكك نشط";
+    activateButton.disabled = true;
+  } else if (status.kind === "expired") {
+    statusNode.textContent = "انتهت التجربة المجانية — اشترك مقابل 25 جنيهًا شهريًا";
+    activateButton.textContent = "اشترك الآن";
+    activateButton.disabled = false;
+  } else {
+    statusNode.textContent = "متاح حاليًا تجربة مجانية لمدة 5 أيام";
+  }
+  const paymentPanel = document.getElementById("paymentPanel");
+  if (paymentPanel) paymentPanel.style.display = status.kind === "trial" && status.active ? "none" : "block";
+}
+
+function sendPaymentRequest() {
+  const provider = document.getElementById("paymentProvider").value;
+  const phone = document.getElementById("paymentPhone").value.trim();
+  const reference = document.getElementById("paymentReference").value.trim();
+  if (!phone) return showToast("اكتب رقمك الذي أرسلت منه");
+  if (!reference) return showToast("اكتب رقم العملية أو آخر 6 أرقام");
+
+  data.premium.paymentStatus = "pending";
+  data.premium.paymentProvider = provider;
+  data.premium.paymentPhone = phone;
+  data.premium.paymentReference = reference;
+  saveData();
+
+  const requestId = `NZ-${Date.now().toString().slice(-8)}`;
+  const message = [
+    "مرحبًا، أريد تفعيل اشتراك نظّملي بريميوم.",
+    `رقم الطلب: ${requestId}`,
+    `الخطة: شهر واحد — 25 جنيهًا`,
+    `وسيلة الدفع: ${provider}`,
+    `رقم المرسل: ${phone}`,
+    `رقم العملية: ${reference}`
+  ].join("\n");
+  window.open(`https://wa.me/201040736683?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
+  showToast("تم تجهيز طلب التفعيل، أرسل الرسالة من واتساب");
 }
 
 function exportPlan() {
@@ -800,7 +904,8 @@ document.getElementById("closeSubjectDialog").onclick = () => document.getElemen
 document.getElementById("closePremiumDialog").onclick = () => document.getElementById("premiumDialog").close();
 document.getElementById("activatePremium").onclick = activatePremium;
 document.getElementById("restorePremium").onclick = restorePremium;
-document.getElementById("sidebarInfo").onclick = openPrivacyDialog;
+document.getElementById("sendPaymentRequest").onclick = sendPaymentRequest;
+document.getElementById("sidebarPlan").onclick = openPremiumDialog;
 document.getElementById("closePrivacyDialog").onclick = () => document.getElementById("privacyDialog").close();
 document.getElementById("closePrivacyButton").onclick = () => document.getElementById("privacyDialog").close();
 
