@@ -1,0 +1,14 @@
+{
+  "name": "نظّملي — منظم يومي",
+  "short_name": "نظّملي",
+  "description": "منظم يوم شخصي للمهام والدراسة والروتين",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f7f5ef",
+  "theme_color": "#17283f",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

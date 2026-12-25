@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#17283f" />
+    <meta name="description" content="منظم يوم شخصي للمهام والدراسة والروتين اليومي" />
+    <title>نظّملي — منظم يومي</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="القائمة الرئيسية">
+        <div class="brand">
+          <span class="brand-mark">ن</span>
+          <span>نظّملي</span>
+        </div>
+        <button class="plan-card" id="sidebarUpgrade">
+          <div>
+            <small>خطتك الحالية</small>
+            <strong id="sidebarPlanName">مجانية</strong>
+          </div>
+          <span id="sidebarPlanBadge">ترقية</span>
+        </button>
+        <nav class="nav-list">
+          <button class="nav-item active" data-view="today">
+            <span class="nav-icon">⌂</span><span>اليوم</span>
+          </button>
+          <button class="nav-item" data-view="tasks">
+            <span class="nav-icon">✓</span><span>المهام</span>
+          </button>
+          <button class="nav-item" data-view="subjects">
+            <span class="nav-icon">▤</span><span>المواد</span>
+          </button>
+          <button class="nav-item" data-view="stats">
+            <span class="nav-icon">⌁</span><span>التقدم</span>
+          </button>
+          <button class="nav-item" data-view="ai">
+            <span class="nav-icon">✦</span><span>المساعد الذكي</span>
+          </button>
+        </nav>
+        <button class="sidebar-settings" data-view="settings">
+          <span class="nav-icon">⚙</span><span>الإعدادات</span>
+        </button>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <button class="icon-button menu-button" id="menuButton" aria-label="فتح القائمة">☰</button>
+          <div>
+            <p class="eyebrow" id="todayDate"></p>
+            <h1 id="pageTitle">صباح الخير 👋</h1>
+          </div>
+          <button class="icon-button notification-button" id="notificationButton" aria-label="تفعيل التنبيهات">♢</button>
+          <button class="avatar" data-view="settings" aria-label="الإعدادات">م</button>
+        </header>
+
+        <div id="viewRoot"></div>
+      </main>
+
+      <nav class="bottom-nav" aria-label="القائمة السريعة">
+        <button class="bottom-item active" data-view="today"><span>⌂</span><small>اليوم</small></button>
+        <button class="bottom-item" data-view="tasks"><span>✓</span><small>المهام</small></button>
+        <button class="bottom-item" data-view="subjects"><span>▤</span><small>المواد</small></button>
+        <button class="bottom-item" data-view="ai"><span>✦</span><small>المساعد</small></button>
+      </nav>
+    </div>
+
+    <dialog id="taskDialog">
+      <form id="taskForm" method="dialog">
+        <div class="dialog-header">
+          <h2 id="taskDialogTitle">إضافة مهمة</h2>
+          <button type="button" class="icon-button" id="closeTaskDialog" aria-label="إغلاق">×</button>
+        </div>
+        <input type="hidden" id="taskId" />
+        <label>عنوان المهمة
+          <input id="taskTitle" required placeholder="مثال: مراجعة فصل الفيزياء" />
+        </label>
+        <div class="form-grid">
+          <label>اليوم
+            <input id="taskDate" type="date" required />
+          </label>
+          <label>الوقت
+            <input id="taskTime" type="time" />
+          </label>
+        </div>
+        <div class="form-grid">
+          <label>المادة
+            <select id="taskSubject"><option value="">بدون مادة</option></select>
+          </label>
+          <label>الأولوية
+            <select id="taskPriority">
+              <option value="high">عالية</option>
+              <option value="medium" selected>متوسطة</option>
+              <option value="low">منخفضة</option>
+            </select>
+          </label>
+        </div>
+        <label>المدة المتوقعة (دقائق)
+          <input id="taskDuration" type="number" min="5" step="5" value="30" />
+        </label>
+        <button class="primary-button" type="submit">حفظ المهمة</button>
+      </form>
+    </dialog>
+
+    <dialog id="subjectDialog">
+      <form id="subjectForm" method="dialog">
+        <div class="dialog-header">
+          <h2>إضافة مادة</h2>
+          <button type="button" class="icon-button" id="closeSubjectDialog" aria-label="إغلاق">×</button>
+        </div>
+        <input type="hidden" id="subjectId" />
+        <label>اسم المادة
+          <input id="subjectName" required placeholder="مثال: الرياضيات" />
+        </label>
+        <label>النوع
+          <input id="subjectCategory" placeholder="مثال: امتحانات" />
+        </label>
+        <div class="form-grid">
+          <label>اللون
+            <input id="subjectColor" type="color" value="#6c63ff" />
+          </label>
+          <label>الساعات المتراكمة
+            <input id="subjectHours" type="number" min="0" step="0.5" value="2" />
+          </label>
+        </div>
+        <label>موعد الامتحان
+          <input id="subjectExam" type="date" />
+        </label>
+        <button class="primary-button" type="submit">حفظ المادة</button>
+      </form>
+    </dialog>
+
+    <dialog id="backlogDialog">
+      <form id="backlogForm" method="dialog">
+        <div class="dialog-header">
+          <h2>اكتب كل المتراكم عليك</h2>
+          <button type="button" class="icon-button" id="closeBacklogDialog" aria-label="إغلاق">×</button>
+        </div>
+        <label>المادة
+          <select id="backlogSubject" required></select>
+        </label>
+        <label>اكتب كل ما عليك، سطر لكل موضوع
+          <textarea id="backlogText" required rows="8"
+            placeholder="فصل المشتقات — 3 ساعات&#10;حل تمارين الفصل الثاني&#10;مراجعة قوانين نيوتن"></textarea>
+        </label>
+        <div class="form-grid">
+          <label>وقت الدراسة المتاح يوميًا
+            <select id="backlogDailyHours">
+              <option value="1">ساعة واحدة</option>
+              <option value="2" selected>ساعتان</option>
+              <option value="3">3 ساعات</option>
+              <option value="4">4 ساعات</option>
+            </select>
+          </label>
+          <label>موعد آخر تسليم
+            <input id="backlogDeadline" type="date" />
+          </label>
+        </div>
+        <button class="primary-button" type="submit">رتّبلي المتراكم الآن</button>
+      </form>
+    </dialog>
+
+    <dialog id="premiumDialog" class="premium-dialog">
+      <form id="premiumForm" method="dialog">
+        <button type="button" class="premium-close" id="closePremiumDialog" aria-label="إغلاق">×</button>
+        <div class="premium-hero">
+          <span class="premium-crown">✦</span>
+          <p>نظّملي بريميوم</p>
+          <h2>خطة ذكية أقوى ليومك الدراسي</h2>
+          <small>تفعيل تجريبي كامل داخل التطبيق — بدون دفع حقيقي</small>
+        </div>
+        <div class="premium-features">
+          <div><span>✓</span><p><strong>خطة ذكية متقدمة</strong><small>توزيع المتراكم حسب الامتحانات والطاقة اليومية</small></p></div>
+          <div><span>✓</span><p><strong>مؤشرات إنجاز أسبوعية</strong><small>رسم تقدم واضح واقتراحات للتركيز</small></p></div>
+          <div><span>✓</span><p><strong>تنبيهات وتنظيم متابع</strong><small>تذكير بالجلسات والمهام المؤجلة</small></p></div>
+          <div><span>✓</span><p><strong>تصدير خطتك</strong><small>نسخة جاهزة للاستخدام خارج التطبيق</small></p></div>
+        </div>
+        <button type="button" class="premium-button" id="activatePremium">تفعيل التجربة البريميوم</button>
+        <button type="button" class="premium-secondary" id="restorePremium">إعادة تفعيل الاشتراك المحفوظ</button>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status"></div>
+    <script src="./app.js"></script>
+  </body>
+</html>
