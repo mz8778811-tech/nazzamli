@@ -903,9 +903,6 @@ document.getElementById("closePremiumDialog").onclick = () => document.getElemen
 document.getElementById("activatePremium").onclick = activatePremium;
 document.getElementById("restorePremium").onclick = restorePremium;
 document.getElementById("sendPaymentRequest").onclick = sendPaymentRequest;
-document.getElementById("sidebarPlan").onclick = openPremiumDialog;
-document.getElementById("topPremiumButton").onclick = openPremiumDialog;
-document.getElementById("bottomPremiumButton").onclick = openPremiumDialog;
 
 document.getElementById("copyPaymentNumber").onclick = async () => {
   try {
